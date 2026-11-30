@@ -24,6 +24,7 @@ function splitTableRow(line: string): string[] {
 
 export function parseMarkdownBlocks(content: string): MdBlock[] {
   const lines = content.replace(/\r\n/g, '\n').split('\n');
+  const hasExplicitH2 = lines.some((l) => l.startsWith('## '));
   const blocks: MdBlock[] = [];
   let i = 0;
 
@@ -35,14 +36,14 @@ export function parseMarkdownBlocks(content: string): MdBlock[] {
       continue;
     }
 
-    // 소제목: 본문 최상위 섹션(###)은 문서 구조상 h2, ####는 h3
+    // 소제목: ##이 포함된 문서는 ##->h2, ###/####->h3 / ###만 있는 기존 문서는 ###->h2, ####->h3
     if (line.startsWith('#### ')) {
       blocks.push({ type: 'h3', text: line.slice(5).trim() });
       i++;
       continue;
     }
     if (line.startsWith('### ')) {
-      blocks.push({ type: 'h2', text: line.slice(4).trim() });
+      blocks.push({ type: hasExplicitH2 ? 'h3' : 'h2', text: line.slice(4).trim() });
       i++;
       continue;
     }
